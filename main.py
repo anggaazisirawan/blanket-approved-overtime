@@ -1,30 +1,25 @@
-"""A pajama excuse, filed from the couch.
+"""Couch shift log: one pajama excuse, filed from under the blanket.
 
-The joke treats the couch as a workplace: he clocked in there
-this morning, and the blanket keeps signing off on overtime,
-so changing into real clothes would be leaving mid-shift.
+The blanket is both uniform and line manager here, which explains
+why the overtime keeps getting approved without a meeting.
 """
 
 import os
+from pathlib import Path
 
-EXCUSE = (
-    "I'm not wearing pajamas all day - I clocked in at the couch "
-    "this morning, and my blanket keeps approving my overtime."
-)
-LIMIT = 200
+EXCUSE = "I'm not wearing pajamas all day - I clocked in at the couch this morning, and my blanket keeps approving my overtime."
+MAX_CHARS = 200
 
 
-def clock_in():
-    assert 1 <= len(EXCUSE) <= LIMIT, len(EXCUSE)
-    folder = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
-    os.makedirs(folder, exist_ok=True)
-    target = os.path.join(folder, "entry.txt")
-    with open(target, "w", encoding="utf-8") as handle:
-        handle.write(EXCUSE + "\n")
-    with open(target, encoding="utf-8") as handle:
-        assert handle.read().strip() == EXCUSE
+def clock_out() -> Path:
+    """Write the excuse to entry.txt in the output directory."""
+    assert len(EXCUSE) <= MAX_CHARS, f"excuse is {len(EXCUSE)} chars, limit {MAX_CHARS}"
+    out_dir = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"))
+    out_dir.mkdir(parents=True, exist_ok=True)
+    target = out_dir / "entry.txt"
+    target.write_text(EXCUSE + "\n", encoding="utf-8")
     return target
 
 
 if __name__ == "__main__":
-    print("overtime approved:", clock_in(), len(EXCUSE), "chars")
+    print(clock_out())
